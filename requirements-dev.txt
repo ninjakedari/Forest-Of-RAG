@@ -1,0 +1,6 @@
+# Python development dependencies
+# Install with: pip install -r requirements-dev.txt
+# Code formatting
+black>=24.0.0
+# Linting
+ruff>=0.5.0

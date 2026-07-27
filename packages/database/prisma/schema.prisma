@@ -1,0 +1,175 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+generator client {
+  provider        = "prisma-client-js"
+  output          = "./../generated/client"
+  previewFeatures = ["driverAdapters"]
+}
+generator client_py {
+  provider  = "prisma-client-py"
+  interface = "asyncio"
+  output    = "../../../apps/ingestion-worker/generated/db"
+}
+generator client_py_retrieval {
+  provider  = "prisma-client-py"
+  interface = "asyncio"
+  output    = "../../../apps/retrieval-worker/generated/db"
+}
+ 
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+ 
+enum MessageRole {
+  user
+  assistant
+}
+enum FileProcessingStatus {
+  uploading
+  queued
+  processing
+  starting
+  extracting
+  images
+  chunking
+  completed
+  failed
+}
+enum Encryption {
+  NotEncrypted
+  SimpleEncryption
+  AdvancedEncryption
+}
+enum FileType {
+  pdf
+  url
+}
+model User {
+  id            String     @id
+  name          String
+  email         String
+  emailVerified Boolean    @default(false)
+  image         String?
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  sessions      Session[]
+  accounts      Account[]
+  notebooks     Notebook[]
+  sources       Source[]
+  encryption    Encryption @default(NotEncrypted)
+  @@unique([email])
+  @@map("user")
+}
+model Session {
+  id        String   @id
+  expiresAt DateTime
+  token     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  ipAddress String?
+  userAgent String?
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([token])
+  @@index([userId])
+  @@map("session")
+}
+model Account {
+  id                    String    @id
+  accountId             String
+  providerId            String
+  userId                String
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?
+  refreshToken          String?
+  idToken               String?
+  accessTokenExpiresAt  DateTime?
+  refreshTokenExpiresAt DateTime?
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+  @@index([userId])
+  @@map("account")
+}
+model Verification {
+  id         String   @id
+  identifier String
+  value      String
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  @@index([identifier])
+  @@map("verification")
+}
+model Notebook {
+  id          String     @id @default(uuid())
+  name        String
+  description String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  userId      String
+  context     Json?
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages    Message[]
+  sources     Source[]
+  image       String?
+  encryption  Encryption @default(NotEncrypted)
+  @@index([userId])
+  @@map("notebook")
+}
+model Message {
+  id         String      @id @default(uuid())
+  content    String
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  userId     String
+  notebookId String
+  notebook   Notebook    @relation(fields: [notebookId], references: [id], onDelete: Cascade)
+  role       MessageRole
+  summary    String?
+  failed     Boolean     @default(false)
+  @@index([notebookId])
+  @@index([userId])
+  @@map("message")
+}
+model Source {
+  id               String               @id @default(uuid())
+  name             String
+  path             String?
+  createdAt        DateTime             @default(now())
+  updatedAt        DateTime             @updatedAt
+  userId           String
+  user             User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  content          Json?
+  processingStatus FileProcessingStatus @default(uploading)
+  notebookId       String
+  notebook         Notebook             @relation(fields: [notebookId], references: [id], onDelete: Cascade)
+  type             FileType             @default(pdf)
+  image_paths      String[]
+  documentChunks   DocumentChunk[]
+  parentChunks     ParentChunk[]
+  @@index([userId])
+  @@index([notebookId])
+}
+model DocumentChunk {
+  id      String @id @default(uuid())
+  content String
+  embedding Unsupported("vector(1024)")
+  sourceId  String
+  source    Source   @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  parentIds String[]
+  @@index([sourceId])
+  @@index([content(ops: raw("gin_trgm_ops"))], type: Gin, name: "content_gin_idx")
+}
+model ParentChunk {
+  id       String @id
+  content  String
+  sourceId String
+  source   Source @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  @@index([sourceId])
+}
