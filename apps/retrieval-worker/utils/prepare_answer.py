@@ -185,7 +185,6 @@ async def prepare_answer(
         max_tokens=4000,
         temperature=0.7,
     )
-    print("Result: ", result)
  
     # 1) Replace <cit_N> markers with span elements containing source metadata.
     result = replace_with_citation(result, citation_map)
@@ -194,11 +193,9 @@ async def prepare_answer(
     #    appearance in the text, ensuring spans with the same UUID share
     #    the same number.
     result = renumber_citations(result)
-    print("Result after replacing citations: ", result)
  
     # 3) Clean the response to remove invalid/malformed citation markers and
     #    backslashes/forward slashes that appear directly before span tags.
     result = clean_response(result)
-    print("Result after cleaning: ", result)
  
     return result

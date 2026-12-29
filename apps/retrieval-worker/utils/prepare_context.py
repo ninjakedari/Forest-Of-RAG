@@ -125,7 +125,6 @@ async def prepare_context(
     new_context = existing_data.model_dump()
     if new_context != original_context:
         print(f"Updating context for notebook: {notebook_id}")
-        print(f"Context: {new_context}")
         if is_encrypted:
             new_context["messages"] = [
                 {

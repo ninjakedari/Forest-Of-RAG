@@ -31,31 +31,29 @@ async def process_request(
     try:
         # 1. Prepare the question
         yield "preparing_question"
-        print(f"Preparing question: {user_query}")
+        print("Preparing question")
         prepared_question, enhanced_queries = await prepare_question(
             user_query, notebook_id, encryption_key
         )
-        print(
-            f"Prepared {len(prepared_question)} optimized queries: {enhanced_queries}"
-        )
+        print(f"Prepared {len(prepared_question)} optimized queries")
  
         # 2. Retrieve the chunks
         yield "retrieving_chunks"
         print(f"Retrieving chunks for notebook: {notebook_id}")
         chunks = await retrieve_chunks(notebook_id, prepared_question, encryption_type)
-        print(f"Retrieved chunks for {chunks} queries")
+        print(f"Retrieved chunks for {len(chunks)} queries")
  
         # 4. Get the parent chunks
         yield "getting_parent_chunks"
         print("Getting parent chunks")
         parent_chunks = await get_parent_chunks(chunks, encryption_type, encryption_key)
-        print(f"Got parent chunks for {parent_chunks} queries")
+        print(f"Got parent chunks for {len(parent_chunks)} queries")
  
         # 5. Filter the parent chunks
         yield "filtering_parent_chunks"
         print("Filtering parent chunks")
         filtered_parent_chunks = await filter_parent_chunks(parent_chunks)
-        print(f"Filtered to {filtered_parent_chunks} query results")
+        print(f"Filtered to {len(filtered_parent_chunks)} query results")
  
         # 5. Extract the content
         yield "extracting_content"
@@ -70,7 +68,7 @@ async def process_request(
         final_response = await prepare_answer(
             extracted_citations, user_query, enhanced_queries
         )
-        print(f"Final response generated ({final_response} chars)")
+        print(f"Final response generated ({len(final_response)} chars)")
  
         print("Summarising messages")
         yield "summarizing_content"
