@@ -35,10 +35,6 @@ export const uploadFile = protectedProcedure
       "Upload file - encryptionKey received:",
       encryptionKey ? "present" : "missing"
     );
-    console.log(
-      "Upload file - encryptionKey value:",
-      encryptionKey ? `${encryptionKey.substring(0, 10)}...` : "null"
-    );
     console.log("Upload file - encryptionType:", encryptionType);
  
     const id = uuidv4();

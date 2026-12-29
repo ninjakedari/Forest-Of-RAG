@@ -365,8 +365,9 @@ export default function SettingsPage() {
                     )}
                   </div>
                   <p className="text-muted-foreground text-xs">
-                    Your encryption key is stored locally on your device and
-                    never sent to our servers.
+                    Your encryption key is saved in this browser. It is sent to
+                    our servers when you upload sources, chat or open encrypted
+                    content, so your data can be encrypted and decrypted.
                   </p>
                 </div>
  

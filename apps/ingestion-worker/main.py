@@ -71,11 +71,6 @@ async def main():
                         f"🔍 Message keys: {list(message.keys())}",
                         flush=True,
                     )
-                    if encryption_key:
-                        print(
-                            f"🔑 Encryption key value: {encryption_key[:10]}...",
-                            flush=True,
-                        )
                     print(
                         f"🚀 Starting PDF processing for file {file_id}...", flush=True
                     )
@@ -100,7 +95,6 @@ async def main():
                 except json.JSONDecodeError as e:
                     update_source_status(file_id, FileProcessingStatus.failed.value)
                     print(f"❌ Failed to parse message JSON: {e}", flush=True)
-                    print(f"   Raw message: {raw_message[:200]}...", flush=True)
                 except Exception as e:
                     update_source_status(file_id, FileProcessingStatus.failed.value)
                     print(f"❌ Error processing task: {e}", flush=True)
