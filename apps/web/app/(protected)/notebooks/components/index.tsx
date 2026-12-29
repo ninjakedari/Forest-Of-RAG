@@ -250,8 +250,25 @@ export default function NotebooksPage() {
                     </div>
                   </div>
                 ) : (
-
-
+                  <>
+                    <div className="bg-muted h-40" />
+                    <div className="space-y-3 p-5">
+                      <div className="bg-muted h-5 w-3/4 rounded" />
+                      <div className="bg-muted h-4 w-full rounded" />
+                      <div className="flex gap-4">
+                        <div className="bg-muted h-3 w-20 rounded" />
+                        <div className="bg-muted h-3 w-16 rounded" />
+                      </div>
+                    </div>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+        ) : sortedNotebooks.length === 0 ? (
+          <div className="flex min-h-[60vh] items-center justify-center">
+            <div className="flex flex-col items-center gap-4 text-center">
+              <div className="space-y-1">
                 <h2 className="text-foreground text-xl font-semibold">
                   No notebooks yet
                 </h2>

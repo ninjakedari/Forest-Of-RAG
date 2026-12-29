@@ -32,3 +32,4 @@ ENV PYTHONDONTWRITEBYTECODE=1
 # Set working directory to the ingestion-worker
 WORKDIR /app/apps/ingestion-worker
 # Run the application
+CMD ["python", "main.py"]

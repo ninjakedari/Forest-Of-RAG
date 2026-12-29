@@ -131,4 +131,6 @@ async def prepare_question(
     selected_queries = optimized_queries[:5]
     # Also return the list of selected query texts as plain strings
     selected_query_texts: list[str] = [q.optimized_query for q in selected_queries]
+
+    return selected_queries, selected_query_texts
  

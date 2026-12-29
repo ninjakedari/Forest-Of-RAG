@@ -92,7 +92,7 @@ services:
         condition: service_started
     restart: unless-stopped
     networks:
-      - foerst-network
+      - forest-network
  
 volumes:
   redis_data:
